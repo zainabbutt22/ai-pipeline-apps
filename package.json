@@ -1,0 +1,11 @@
+{
+  "name": "tip-calculator",
+  "version": "1.0.0",
+  "description": "Restaurant tip calculator",
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}
