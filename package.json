@@ -1,0 +1,14 @@
+{
+  "name": "word-counter",
+  "version": "1.0.0",
+  "description": "Single-page word, character, and sentence counter",
+  "scripts": {
+    "test": "jest"
+  },
+  "jest": {
+    "testEnvironment": "node"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0"
+  }
+}
