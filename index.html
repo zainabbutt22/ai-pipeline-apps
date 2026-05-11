@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Word Counter</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .container {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.10);
+      padding: 32px;
+      width: 100%;
+      max-width: 640px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #1a1a2e;
+      margin-bottom: 20px;
+    }
+
+    textarea {
+      width: 100%;
+      height: 180px;
+      border: 1.5px solid #d1d5db;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 1rem;
+      line-height: 1.6;
+      resize: vertical;
+      color: #374151;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    textarea:focus {
+      border-color: #6366f1;
+    }
+
+    .counters {
+      display: flex;
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .counter {
+      flex: 1;
+      background: #f8f9ff;
+      border: 1.5px solid #e0e3f7;
+      border-radius: 8px;
+      padding: 16px 12px;
+      text-align: center;
+    }
+
+    .count {
+      display: block;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #6366f1;
+      line-height: 1;
+    }
+
+    .label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #6b7280;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 6px;
+    }
+
+    button {
+      margin-top: 20px;
+      padding: 10px 24px;
+      background: #6366f1;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    button:hover {
+      background: #4f46e5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Word Counter</h1>
+    <textarea id="input" placeholder="Type or paste text here…" aria-label="Text input"></textarea>
+    <div class="counters">
+      <div class="counter">
+        <span class="count" id="wordCount">0</span>
+        <span class="label">Words</span>
+      </div>
+      <div class="counter">
+        <span class="count" id="charCount">0</span>
+        <span class="label">Characters</span>
+      </div>
+      <div class="counter">
+        <span class="count" id="sentenceCount">0</span>
+        <span class="label">Sentences</span>
+      </div>
+    </div>
+    <button id="clearBtn">Clear</button>
+  </div>
+
+  <script>
+    function countWords(text) {
+      if (!text.trim()) return 0;
+      return text.trim().split(/\s+/).length;
+    }
+
+    function countCharacters(text) {
+      return text.length;
+    }
+
+    function countSentences(text) {
+      var matches = text.match(/[.!?]/g);
+      return matches ? matches.length : 0;
+    }
+
+    if (typeof module !== 'undefined') {
+      module.exports = { countWords, countCharacters, countSentences };
+    }
+
+    if (typeof document !== 'undefined' && typeof module === 'undefined') {
+      document.addEventListener('DOMContentLoaded', function () {
+        var input = document.getElementById('input');
+        var wordCountEl = document.getElementById('wordCount');
+        var charCountEl = document.getElementById('charCount');
+        var sentenceCountEl = document.getElementById('sentenceCount');
+        var clearBtn = document.getElementById('clearBtn');
+
+        input.addEventListener('input', function () {
+          var text = input.value;
+          wordCountEl.textContent = countWords(text);
+          charCountEl.textContent = countCharacters(text);
+          sentenceCountEl.textContent = countSentences(text);
+        });
+
+        clearBtn.addEventListener('click', function () {
+          input.value = '';
+          wordCountEl.textContent = '0';
+          charCountEl.textContent = '0';
+          sentenceCountEl.textContent = '0';
+        });
+      });
+    }
+  </script>
+</body>
+</html>
