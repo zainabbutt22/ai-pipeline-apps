@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tip Calculator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+    }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #1a202c;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .field { margin-bottom: 20px; }
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #4a5568;
+      margin-bottom: 8px;
+    }
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 14px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 1rem;
+      color: #1a202c;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    input[type="number"]:focus { border-color: #4299e1; }
+    .tip-buttons {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tip-btn {
+      padding: 10px;
+      border: 2px solid #e2e8f0;
+      border-radius: 8px;
+      background: white;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #4a5568;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .tip-btn:hover { border-color: #4299e1; color: #2b6cb0; }
+    .tip-btn.active { background: #4299e1; border-color: #4299e1; color: white; }
+    #customTipField { display: none; margin-top: 10px; }
+    #customTipField.visible { display: block; }
+    .results {
+      background: #1a3a4a;
+      border-radius: 12px;
+      padding: 24px;
+      margin-top: 24px;
+    }
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+    }
+    .result-row:not(:last-child) { border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .result-label { color: #a0aec0; font-size: 0.875rem; }
+    .result-value { color: #26c0ab; font-size: 1.25rem; font-weight: 700; }
+    .result-row.per-person .result-value { font-size: 1.5rem; }
+    .reset-btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 12px;
+      background: #4299e1;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .reset-btn:hover { background: #3182ce; }
+    @media (max-width: 375px) {
+      .card { padding: 20px; }
+      .tip-buttons { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Tip Calculator</h1>
+
+    <div class="field">
+      <label for="billAmount">Bill Amount ($)</label>
+      <input type="number" id="billAmount" placeholder="0.00" min="0" step="0.01">
+    </div>
+
+    <div class="field">
+      <label>Select Tip %</label>
+      <div class="tip-buttons">
+        <button class="tip-btn" data-tip="10">10%</button>
+        <button class="tip-btn" data-tip="15">15%</button>
+        <button class="tip-btn" data-tip="18">18%</button>
+        <button class="tip-btn" data-tip="20">20%</button>
+        <button class="tip-btn" id="customTipBtn" data-tip="custom">Custom</button>
+      </div>
+      <div id="customTipField">
+        <input type="number" id="customTipInput" placeholder="Enter tip %" min="0" max="100" step="0.1">
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="numPeople">Number of People</label>
+      <input type="number" id="numPeople" placeholder="1" min="1" step="1" value="1">
+    </div>
+
+    <div class="results">
+      <div class="result-row">
+        <span class="result-label">Tip Amount</span>
+        <span class="result-value" id="tipAmount">$0.00</span>
+      </div>
+      <div class="result-row">
+        <span class="result-label">Total Amount</span>
+        <span class="result-value" id="totalAmount">$0.00</span>
+      </div>
+      <div class="result-row per-person">
+        <span class="result-label">Per Person</span>
+        <span class="result-value" id="perPerson">$0.00</span>
+      </div>
+    </div>
+
+    <button class="reset-btn" id="resetBtn">Reset</button>
+  </div>
+
+  <script src="calculator.js"></script>
+  <script>
+    var selectedTip = null;
+
+    var billInput = document.getElementById('billAmount');
+    var numPeopleInput = document.getElementById('numPeople');
+    var customTipInput = document.getElementById('customTipInput');
+    var customTipField = document.getElementById('customTipField');
+    var tipAmountEl = document.getElementById('tipAmount');
+    var totalAmountEl = document.getElementById('totalAmount');
+    var perPersonEl = document.getElementById('perPerson');
+    var resetBtn = document.getElementById('resetBtn');
+    var tipBtns = document.querySelectorAll('.tip-btn');
+
+    function getActiveTipPercent() {
+      if (selectedTip === 'custom') {
+        return parseFloat(customTipInput.value) || 0;
+      }
+      return selectedTip || 0;
+    }
+
+    function update() {
+      var bill = parseFloat(billInput.value) || 0;
+      var tipPct = getActiveTipPercent();
+      var people = parseInt(numPeopleInput.value) || 1;
+
+      var tip = calculateTip(bill, tipPct);
+      var total = calculateTotal(bill, tip);
+      var perPerson = calculatePerPerson(total, people);
+
+      tipAmountEl.textContent = '$' + tip.toFixed(2);
+      totalAmountEl.textContent = '$' + total.toFixed(2);
+      perPersonEl.textContent = '$' + perPerson.toFixed(2);
+    }
+
+    tipBtns.forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        tipBtns.forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        var val = btn.dataset.tip;
+        if (val === 'custom') {
+          selectedTip = 'custom';
+          customTipField.classList.add('visible');
+        } else {
+          selectedTip = parseFloat(val);
+          customTipField.classList.remove('visible');
+          customTipInput.value = '';
+        }
+        update();
+      });
+    });
+
+    customTipInput.addEventListener('input', update);
+    billInput.addEventListener('input', update);
+    numPeopleInput.addEventListener('input', update);
+
+    resetBtn.addEventListener('click', function() {
+      billInput.value = '';
+      numPeopleInput.value = '1';
+      customTipInput.value = '';
+      selectedTip = null;
+      tipBtns.forEach(function(b) { b.classList.remove('active'); });
+      customTipField.classList.remove('visible');
+      update();
+    });
+  </script>
+</body>
+</html>
